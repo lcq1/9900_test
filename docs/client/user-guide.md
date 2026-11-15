@@ -61,7 +61,7 @@ Editing a published experiment creates changes that need to be published. Existi
 
 ### Questionnaire and layout controls
 
-Use **Components → Likert scale** to add an ordered single-choice statement. The response labels are editable. Use **Expand editor** to enlarge a text editing field. For an AI-enabled stage, the **AI panel width** slider adjusts the right-hand panel on a wide screen.
+Use **Components → Likert scale** to add an ordered single-choice statement. The response labels are editable. Use **Expand editor** to enlarge a text editing field. For an AI-enabled stage, drag the left edge of the assistant to resize it on a wide screen. You can also focus the resize handle and use the Left and Right arrow keys.
 
 ## Reuse, transfer and recruit participants
 

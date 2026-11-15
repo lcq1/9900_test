@@ -5113,30 +5113,54 @@ button.profile:focus-visible { outline: 2px solid #8bb8ff; outline-offset: 4px; 
 	flex-basis: 100%;
 	color: var(--muted);
 }
-.ai-width-control {
+.ai-resize-handle {
 	display: none;
 }
 @media (min-width: 901px) {
 	.participant-view:not(:has(form.entry-card)) .adjustable-ai-split {
 		grid-template-columns: minmax(0, 1fr) minmax(0, var(--ai-panel-width));
 	}
-	.adjustable-ai-split .ai-width-control {
-		display: flex;
-		gap: 10px;
-		align-items: center;
-		font-size: 12px;
-		color: var(--muted);
+	.adjustable-ai-split .ai-resize-handle {
+		position: absolute;
+		z-index: 1;
+		inset: 12px auto 12px -10px;
+		width: 21px;
+		display: block;
+		border-radius: 8px;
+		cursor: col-resize;
+		touch-action: none;
+		user-select: none;
 	}
-	.ai-width-control > input {
-		flex: 1;
-		min-width: 0;
+	.ai-resize-handle::before {
+		content: "";
+		position: absolute;
+		inset: 0 auto 0 10px;
+		width: 1px;
+		background: transparent;
 	}
-	.ai-width-control > output {
-		min-width: 3ch;
-		font-variant-numeric: tabular-nums;
+	.ai-resize-handle > span {
+		position: absolute;
+		top: 60px;
+		left: 5px;
+		width: 11px;
+		height: 32px;
+		border: 1px solid #c6cfe0;
+		border-radius: 8px;
+		background: #fff;
 	}
-	.adjustable-ai-split .ai-sidebar .ai-chat {
-		top: 34px;
-		height: auto;
+	.ai-resize-handle > span::after {
+		content: "";
+		position: absolute;
+		inset: 7px 2px;
+		border-inline: 1px solid #71809c;
+	}
+	.ai-resize-handle:hover::before,
+	.ai-resize-handle:active::before,
+	.ai-resize-handle:focus-visible::before {
+		background: #5654ff;
+	}
+	.ai-resize-handle:focus-visible {
+		outline: 2px solid #5654ff;
+		outline-offset: 2px;
 	}
 }

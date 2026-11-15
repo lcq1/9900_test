@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react'
+import { useCallback, useEffect, useEffectEvent, useId, useRef, useState, type CSSProperties } from 'react'
 import { Alert, Modal } from 'antd'
 import type { Experiment } from '../types'
 import {
@@ -22,6 +22,7 @@ import {
 } from 'lucide-react'
 import { http, downloadFile } from '../api/http'
 import { AIChat } from './AIChat'
+import { AIResizeHandle } from './AIResizeHandle'
 import { StageNavigation } from './StageNavigation'
 import { ConsentView } from './ConsentView'
 import { useTimerController, useTransientNotice } from './TimerController'
@@ -195,6 +196,7 @@ useEffect(() => onStorageDegraded(setStorageLimited), [])
 	>({})
 	const [recordingStageId, setRecordingStageId] = useState('')
 	const [aiPanelWidth, setAiPanelWidth] = useState(42)
+	const aiPanelId = useId()
 	const screenLocked =
 		requiresScreen &&
 		(recordingStageId !== stage.id || recordingStatus.screen !== 'active')
@@ -1549,14 +1551,8 @@ useEffect(() => {
 										{stageBody}
 										{footer}
 									</div>
-									<aside className="ai-sidebar">
-										<label className="ai-width-control">
-											<span>AI panel width</span>
-											<input type="range" min={30} max={60} value={aiPanelWidth}
-												aria-valuetext={aiPanelWidth + ' percent'}
-												onChange={(event) => setAiPanelWidth(Number(event.target.value))} />
-											<output>{aiPanelWidth}%</output>
-										</label>
+									<aside className="ai-sidebar" id={aiPanelId}>
+										<AIResizeHandle width={aiPanelWidth} panelId={aiPanelId} onResize={setAiPanelWidth} />
 										<AIChat
 											disabled={
 												interactionLocked || paused || saving

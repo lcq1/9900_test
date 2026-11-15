@@ -59,6 +59,10 @@ The registration page, sign-in page and password-change form have a **Show passw
 
 Editing a published experiment creates changes that need to be published. Existing sessions use their stored experiment version. Check the version sheets when comparing exported responses across publications. **Load Client study flow** replaces the current draft's stages after confirmation; do not use it casually on an established study.
 
+### Questionnaire and layout controls
+
+Use **Components → Likert scale** to add an ordered single-choice statement. The response labels are editable. Use **Expand editor** to enlarge a text editing field. For an AI-enabled stage, the **AI panel width** slider adjusts the right-hand panel on a wide screen.
+
 ## Reuse, transfer and recruit participants
 
 On the experiment dashboard, open the **Actions for [study name]** menu:
@@ -67,6 +71,7 @@ On the experiment dashboard, open the **Actions for [study name]** menu:
 - **Download study design** exports a versioned JSON design. Share only after reviewing the study wording. This is not a database/media backup.
 - Use **Import study design** above the list to choose a Beyond version 1 JSON file (maximum 2 MB). Confirm the name and stage count; it becomes a new draft in your account. Questions and stages receive new IDs, and uploaded files must be provided again.
 - **Share participant link** is available for published studies. Copy the link or share its QR code; it prefills the experiment code. Participants must still enter their assigned participant code. Use a private browser window to test the participant view while logged in as a researcher.
+- In **Participant codes**, use **Deactivate** to block an issued code and **Reactivate** to restore access. The change preserves existing responses.
 - **Close recruitment** stops new participant entry while preserving existing data. Already-started participants with valid access credentials can finish or resume the existing session. Token expiry and revoked participant codes still apply; closed studies do not issue fresh access tokens.
 - **Reopen recruitment** runs publication validation again before allowing entry. Check the current design before confirming.
 
@@ -121,6 +126,9 @@ Use a distinct code for each person. Re-entering the same code resumes an unfini
 If the site says progress is saved only on this browser or reports server sync failure, retain that browser data and restore the connection. Do not clear browsing data or switch computers assuming the unsynchronised work has reached the server.
 
 ## 7. Review and export results
+
+**Visualization results** starts on **All my experiments** and can be filtered by study. Find the workbook and CSV column descriptions via **Download file and column guide** in the export dialog. Administrators can review records across study owners under **Administration**.
+
 
 Open **Visualization results**, choose the experiment and chart type, and inspect the charts and session list.
 

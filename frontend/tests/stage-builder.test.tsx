@@ -30,7 +30,7 @@ describe('stage content', () => {
 				expect(screen.queryByLabelText('AI chat')).toBeNull()
 				return
 			}
-			expect(Boolean(screen.queryByLabelText('Copy-paste logging'))).toBe(type === 'short_answer')
+			expect(Boolean(screen.queryByLabelText('Record copy and paste'))).toBe(type === 'short_answer')
 			expect(Boolean(screen.queryByLabelText('AI chat'))).toBe(type !== 'consent')
 			expect(Boolean(screen.queryByLabelText('Countdown timer'))).toBe(type !== 'consent')
 			expect(Boolean(screen.queryByLabelText('Screen recording'))).toBe(type !== 'consent')
@@ -77,7 +77,7 @@ describe('stage content', () => {
 	it('only allows editing the consent name and text', () => {
 		const { container } = render(<Harness initialType="consent" />)
 		expect(container.querySelector('.components-editor')).toBeNull()
-		expect(screen.queryByRole('button')).toBeNull()
+		expect(screen.getAllByRole('button').map((button) => button.textContent?.trim())).toEqual(['Expand editor'])
 		expect(screen.queryByRole('combobox')).toBeNull()
 		expect(screen.getAllByRole('textbox')).toHaveLength(2)
 		fireEvent.change(screen.getByLabelText('Stage name'), { target: { value: 'Study consent' } })
@@ -135,7 +135,7 @@ describe('stage content', () => {
 		const { container } = render(<Harness />)
 		const question = screen.getByRole('textbox', { name: 'Question stem' })
 		expect(question.closest('.components-editor')).toBeNull()
-		expect(question.parentElement?.querySelector('button')).toBeNull()
+		expect(question.parentElement?.querySelector('button')?.textContent?.trim()).toBe('Expand editor')
 		fireEvent.change(question, { target: { value: 'Updated question' } })
 		fireEvent.click(screen.getByRole('button', { name: 'Text', exact: true }))
 		const stage = JSON.parse(screen.getByTestId('stage').textContent!)
@@ -160,7 +160,7 @@ describe('stage content', () => {
 
 	it('retains rating, signature and attachment authoring controls', () => {
 		render(<Harness />)
-		for (const label of ['Rating', 'Signature', 'Attachment'])
+		for (const label of ['Likert scale', 'Signature', 'Attachment'])
 			fireEvent.click(
 				screen.getByRole('button', { name: label, exact: true }),
 			)

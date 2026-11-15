@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Modal } from 'antd'
 import { Plus, ShieldCheck, UsersRound } from 'lucide-react'
-import { issueParticipantCode, listParticipantCodes, revokeParticipantCode, type ParticipantCode } from '../api/experiments'
+import { issueParticipantCode, listParticipantCodes, reactivateParticipantCode, revokeParticipantCode, type ParticipantCode } from '../api/experiments'
 
 export function ParticipantCodes({ experimentId, experimentCode }: { experimentId: string; experimentCode: string }) {
 	const [codes, setCodes] = useState<ParticipantCode[] | null>(null)
@@ -29,15 +29,16 @@ export function ParticipantCodes({ experimentId, experimentCode }: { experimentI
 		}
 	}
 
-	const revoke = async (code: string) => {
+	const setCodeInactive = async (code: string, inactive: boolean) => {
 		setBusy(true)
 		setMessage('')
 		try {
-			await revokeParticipantCode(experimentId, code)
-			setCodes((current) => current?.map((record) => record.code === code ? { ...record, revoked: true } : record) ?? [])
-			setMessage('Participant code revoked.')
+			if (inactive) await revokeParticipantCode(experimentId, code)
+			else await reactivateParticipantCode(experimentId, code)
+			setCodes((current) => current?.map((record) => record.code === code ? { ...record, revoked: inactive } : record) ?? [])
+			setMessage(inactive ? 'Participant code deactivated.' : 'Participant code reactivated.')
 		} catch {
-			setMessage('Could not revoke the code. Please retry.')
+			setMessage('Could not update this code. Please retry.')
 		} finally {
 			setBusy(false)
 		}
@@ -50,7 +51,7 @@ export function ParticipantCodes({ experimentId, experimentCode }: { experimentI
             <ShieldCheck size={18} aria-hidden="true" />
             <div><strong>How access works</strong>
                 <p>After you generate the first code, new participants must use one of the issued codes.</p>
-                <p>Existing unfinished sessions can still resume with their original code.</p>
+                <p>Existing unfinished sessions can resume with their original code if it is accepted and active.</p>
             </div>
         </div>
         <div className="access-code-actions">
@@ -61,13 +62,15 @@ export function ParticipantCodes({ experimentId, experimentCode }: { experimentI
         {codes?.length === 0 && <div className="access-code-empty"><UsersRound size={23} aria-hidden="true" /><strong>No participant codes issued yet.</strong><p>Generate a code above, then share it with one participant.</p></div>}
         {codes && codes.length > 0 && <ul className="access-code-list">
             {codes.map(({ code, revoked }) => <li key={code}>
-                <div className="access-issued-code"><code>{code}</code><span className={revoked ? 'is-revoked' : ''}>{revoked ? 'Revoked' : 'Active'}</span></div>
-                {!revoked && <button type="button" className="secondary-button"
-                    disabled={busy} onClick={() => Modal.confirm({
-                        title: 'Revoke this participant code?',
-                        content: 'This ends access for this code. Saved responses are preserved.',
-                        onOk: () => revoke(code),
-                    })}>Revoke</button>}
+                <div className="access-issued-code"><code>{code}</code><span className={revoked ? 'is-revoked' : ''}>{revoked ? 'Inactive' : 'Active'}</span></div>
+                <button type="button" className="secondary-button" disabled={busy}
+                    onClick={() => Modal.confirm({
+                        title: revoked ? 'Reactivate this participant code?' : 'Deactivate this participant code?',
+                        content: revoked
+                            ? 'The participant can use this code again while the study allows access.'
+                            : 'This blocks access using this code until it is reactivated. Saved responses are preserved.',
+                        onOk: () => setCodeInactive(code, !revoked),
+                    })}>{revoked ? 'Reactivate' : 'Deactivate'}</button>
             </li>)}
         </ul>}
         {message && <p role="status" className="access-message">{message}</p>}

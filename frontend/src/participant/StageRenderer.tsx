@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type CSSProperties } from 'react'
 import { Alert, Modal } from 'antd'
 import type { Experiment } from '../types'
 import {
@@ -194,6 +194,7 @@ useEffect(() => onStorageDegraded(setStorageLimited), [])
 		Partial<Record<RecordingKind, RecordingStatus>>
 	>({})
 	const [recordingStageId, setRecordingStageId] = useState('')
+	const [aiPanelWidth, setAiPanelWidth] = useState(42)
 	const screenLocked =
 		requiresScreen &&
 		(recordingStageId !== stage.id || recordingStatus.screen !== 'active')
@@ -1146,6 +1147,9 @@ useEffect(() => {
 										{component.options?.map((option) => (
 											<button
 												key={option}
+												type="button"
+												aria-pressed={selected === option}
+												disabled={interactionLocked || paused || saving}
 												className={
 													selected === option
 														? 'active'
@@ -1364,33 +1368,18 @@ useEffect(() => {
 							<span className="capture-badge">
 								{statusLabel(recordingStatus.screen ?? 'idle')}
 							</span>
-							{recordingStatus.screen === 'active' ? (
-								requiresScreen ? null : (
-									<button
-										className="secondary-button"
-										onClick={() => stopRecording('screen')}
-									>
-										<Square size={13} /> Stop
-									</button>
-								)
-							) : (
-								<button
-									className="secondary-button"
-									disabled={
-										recordingStatus.screen ===
-											'requesting' ||
-										saving ||
-										paused
-									}
-									onClick={() =>
-										void startRecording('screen')
-									}
-								>
-									<MonitorPlay size={13} />{' '}
-									{requiresScreen
-										? 'Enable screen recording'
-										: 'Start'}
+							{recordingStatus.screen !== 'active' && (
+								<button type="button" className="secondary-button"
+									disabled={recordingStatus.screen === 'requesting' || saving || paused}
+									onClick={() => void startRecording('screen')}>
+									<MonitorPlay size={13} />
+									{recordingStatus.screen === 'stopped' ? 'Resume screen sharing' : 'Enable screen recording'}
 								</button>
+							)}
+							{requiresScreen && screenLocked && recordingStatus.screen === 'stopped' && (
+								<span className="screen-recording-hint" role="status">
+									Screen sharing ended. Resume sharing to continue this stage.
+								</span>
 							)}
 						</div>
 					)}
@@ -1555,12 +1544,19 @@ useEffect(() => {
 								Step {stageIndex + 1} · {stage.name}
 							</div>
 							{(stage.features.ai && stage.type !== 'video_oral_answer') ? (
-								<div className="participant-split">
+								<div className="participant-split adjustable-ai-split" style={{ '--ai-panel-width': aiPanelWidth + '%' } as CSSProperties}>
 									<div className="participant-card">
 										{stageBody}
 										{footer}
 									</div>
 									<aside className="ai-sidebar">
+										<label className="ai-width-control">
+											<span>AI panel width</span>
+											<input type="range" min={30} max={60} value={aiPanelWidth}
+												aria-valuetext={aiPanelWidth + ' percent'}
+												onChange={(event) => setAiPanelWidth(Number(event.target.value))} />
+											<output>{aiPanelWidth}%</output>
+										</label>
 										<AIChat
 											disabled={
 												interactionLocked || paused || saving

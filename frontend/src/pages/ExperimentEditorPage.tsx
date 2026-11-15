@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { createClientStages, createStage, type Stage, type Experiment } from '../types'
 import { Modal } from 'antd'
 import { ArrowLeft, ArrowRight, Play, Trash2 } from 'lucide-react'
+import { ExpandableTextArea } from '../researcher/ExpandableTextArea'
 import { StageBuilder } from '../researcher/StageBuilder'
 import { StageContentEditor } from '../researcher/StageContentEditor'
 import { ParticipantCodes } from '../researcher/ParticipantCodes'
@@ -171,17 +172,16 @@ export function Editor({
 			</Modal>}
 			<details className="study-storage-editor">
 				<summary>Participant data and storage notice</summary>
-				<label>
-					Explain where study data is stored, who can access it and how it is protected.
-					<textarea rows={4} maxLength={8000} value={experiment.storageNotice ?? ''}
-						onChange={(event) => onUpdateExperiment((current) => ({ ...current, storageNotice: event.target.value }))} />
-				</label>
-				<p>Participants see this notice before starting the published experiment.</p>
+				<p>Participants read this before joining the study. Describe the data you collect, where it will be stored, who may access it and how long it will be retained.</p>
+				<ExpandableTextArea label="Participant data and storage notice" rows={4} maxLength={8000}
+					value={experiment.storageNotice ?? ''}
+					onChange={(event) => onUpdateExperiment((current) => ({ ...current, storageNotice: event.target.value }))} />
+				<p>Configure the actual recording and upload location separately in Workspace settings → Storage.</p>
 			</details>
 
 			{/* Stage list, content editor, and feature settings. */}
 			<div className="editor-grid">
-				<div><button type="button" className="secondary-button" onClick={() => Modal.confirm({ title: 'Load Client study flow?', content: 'This replaces the stages in this draft with the client example study flow, including the full consent form text. The signature input and approved consent clauses are kept. Supply the approved clauses before publishing.', onOk: () => { const stages = createClientStages(experiment.stages.find((item) => item.type === 'consent') ?? createStage('consent')); onUpdateExperiment(current => ({ ...current, stages })); onSelectStage(stages[0].id) } })}>Load Client study flow</button><StageBuilder
+				<div><button type="button" className="secondary-button" disabled={experiment.status !== 'Draft'} onClick={() => Modal.confirm({ title: 'Replace stages with the client example?', content: 'This replaces the stages in this draft with the client example study flow, including the full consent form text. The signature input and approved consent clauses are kept. Supply the approved clauses before publishing.', onOk: () => { const stages = createClientStages(experiment.stages.find((item) => item.type === 'consent') ?? createStage('consent')); onUpdateExperiment(current => ({ ...current, stages })); onSelectStage(stages[0].id) } })}>Load client example stages</button><p className="subheading client-template-hint">Use this template when starting a draft of the client study. It replaces this study’s current stages.</p><StageBuilder
 					experiment={experiment}
 					selectedStageId={stage.id}
 					onSelectStage={onSelectStage}

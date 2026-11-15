@@ -370,7 +370,7 @@ describe('participant runtime', () => {
 				).disabled,
 			).toBe(true)
 			fireEvent.click(
-				screen.getByRole('button', { name: 'Enable screen recording' }),
+				screen.getByRole('button', { name: 'Resume screen sharing' }),
 			)
 			await screen.findByText('Recording', { exact: true })
 			expect(answer.matches(':disabled')).toBe(false)
@@ -1587,7 +1587,7 @@ describe('researcher results', () => {
 		expect(document.querySelectorAll('[data-export-chart] svg')).toHaveLength(6)
 	})
 
-	it('scopes the charts to one experiment by default', async () => {
+	it('shows all owned studies by default and can select the second study', async () => {
 		const { ResultsPage } = await import('../src/pages/ResearcherDashboardPage')
 		vi.mocked(listSessions).mockResolvedValue([])
 		render(
@@ -1601,24 +1601,15 @@ describe('researcher results', () => {
 			/>,
 		)
 
-		// Mixing two studies in one chart is never what a researcher wants, so the
-		// page starts on a concrete experiment instead of "All my experiments".
-		await waitFor(() => expect(listSessions).toHaveBeenLastCalledWith('E1'))
-		expect(
-			(screen.getByLabelText('Results experiment') as HTMLSelectElement)
-				.value,
-		).toBe('E1')
-
-		// The combined view stays reachable, and is not overridden afterwards.
-		fireEvent.change(screen.getByLabelText('Results experiment'), {
-			target: { value: '' },
-		})
 		await waitFor(() => expect(listSessions).toHaveBeenLastCalledWith(''))
-		expect(
-			(screen.getByLabelText('Results experiment') as HTMLSelectElement)
-				.value,
-		).toBe('')
+		const filter = screen.getByLabelText('Results experiment') as HTMLSelectElement
+		expect(filter.value).toBe('')
+
+		fireEvent.change(filter, { target: { value: 'E2' } })
+		await waitFor(() => expect(listSessions).toHaveBeenLastCalledWith('E2'))
+		expect(filter.value).toBe('E2')
 	})
+
 	it('records clock offset and round-trip uncertainty', async () => {
 		const { EventQueue } = await import('../src/participant/EventQueue')
 		const queue = new EventQueue('clock-test')

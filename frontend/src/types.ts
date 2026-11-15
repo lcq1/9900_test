@@ -204,7 +204,7 @@ export function getPublishErrors(experiment: Experiment): string[] {
 				errors.push(
 					`${prefix}, component ${componentIndex + 1}: enter content or a label.`,
 				);
-			if (component.type === "choice" || component.type === "checkbox" || component.type === 'true_false') {
+			if (component.type === "choice" || component.type === "checkbox" || component.type === 'true_false' || component.type === 'rating') {
 				const options = (component.options ?? []).map((option) =>
 					option.trim(),
 				);

@@ -66,6 +66,8 @@ Click the signed-in avatar/name in the sidebar for **Your account**: server-save
 
 For the client's requested demonstration, create/save/preview/publish a study, enter as a participant with a unique code, complete consent, questions, AI and permitted recording, finish, then inspect charts, play media and download Excel. Use the material supplied by the client and record target-browser acceptance. The client's email states that ethical approval is under review; the application does not grant that approval.
 
+See [client feedback and final demo](docs/client/08-client-feedback-and-demo.md) for the review checklist, feature locations and role-by-role walkthrough.
+
 ### Research management workflows
 
 The experiment action menu provides **Duplicate as draft**, **Download study design**, **Share participant link** (with a locally generated QR code), and **Close/Reopen recruitment**. **Import study design** creates an owner-scoped draft from a Beyond version 1 JSON file (maximum 2 MB). Designs transfer configuration only: no responses, API keys, participant codes or uploaded materials. Stage/question IDs are regenerated. Review and re-upload study materials before publishing.

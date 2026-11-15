@@ -329,6 +329,23 @@ def revoke_participant_code(
     db.commit()
 
 
+
+@router.post("/experiments/{experiment_id}/participant-codes/{code}/reactivate")
+def reactivate_participant_code(
+    experiment_id: str, code: str, db: Session = Depends(get_db),
+    researcher: Researcher = Depends(get_current_researcher),
+):
+    from app.researcher.models import StudyAccessCode
+
+    experiment = owned_experiment(db, experiment_id, researcher)
+    record = db.get(StudyAccessCode, (experiment.id, code))
+    if record is None:
+        raise HTTPException(status_code=404, detail="Participant code not found")
+    record.revoked = False
+    db.commit()
+    return {"code": code, "revoked": False}
+
+
 def ai_settings_status(configuration, overrides, use_common=False):
     from app.participant import ai_proxy
     from app.researcher.ai_config import AI_PARAMETERS

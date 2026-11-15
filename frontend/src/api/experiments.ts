@@ -133,5 +133,8 @@ export const issueParticipantCode = (id: string) => http.post<ParticipantCode>(p
 export const revokeParticipantCode = (id: string, code: string) =>
 	http.del<void>(participantCodesPath(id) + '/' + encodeURIComponent(code))
 
+export const reactivateParticipantCode = (id: string, code: string) =>
+	http.post<ParticipantCode>(participantCodesPath(id) + '/' + encodeURIComponent(code) + '/reactivate')
+
 export const addStorageLocation = (location: string) =>
 	http.post<StorageSettings>('/workspace/storage/locations', { location })

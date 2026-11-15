@@ -1,5 +1,6 @@
 import { useTransientNotice } from '../participant/TimerController'
 import { useState } from 'react'
+import { ExpandableTextArea } from './ExpandableTextArea'
 import { http, downloadFile } from '../api/http'
 import { type Stage, type ComponentType, type StageComponent, STAGE_TYPES, stageTypeLabel } from '../types'
 import {
@@ -21,7 +22,7 @@ const QUICK_ADD: { type: ComponentType; label: string; icon: typeof Plus }[] = [
 	{ type: 'choice', label: 'Choice', icon: CircleDot },
 	{ type: 'checkbox', label: 'Checkbox', icon: CheckSquare },
 	{ type: 'true_false', label: 'True / False', icon: CircleDot },
-	{ type: 'rating', label: 'Rating', icon: Star },
+	{ type: 'rating', label: 'Likert scale', icon: Star },
 	{ type: 'signature', label: 'Signature', icon: PenLine },
 	{ type: 'attachment', label: 'Attachment', icon: Paperclip },
 ]
@@ -196,10 +197,14 @@ export function StageContentEditor({
 					? 'Stage name'
 					: current.name,
 				components: comps,
+				features: {
+					...current.features,
+					copyPaste: ['fill_blank', 'short_answer'].includes(type) && current.features.copyPaste,
+					selfie: type === 'video_oral_answer' || current.features.selfie,
+				},
 				...(type === 'video_oral_answer' ? {
 					recordingRequired: true,
 					recordingMode: 'auto',
-					features: { ...current.features, selfie: true, copyPaste: false },
 				} : {}),
 			}
 		})
@@ -358,6 +363,7 @@ export function StageContentEditor({
 									</option>
 								))}
 							</select>
+							<p className="subheading">Sets the starting response format and stage controls. Add a Likert scale under Components to collect an ordered rating.</p>
 						</div>
 					)}
 
@@ -367,7 +373,8 @@ export function StageContentEditor({
 							<label className="content-label" htmlFor={`stage-question-${stage.id}`}>
 								{isConsent ? 'Consent text' : 'Question stem'}
 							</label>
-							<textarea
+							<ExpandableTextArea
+								label={isConsent ? 'Consent text' : 'Question stem'}
 								id={`stage-question-${stage.id}`}
 								className="component-label"
 								rows={4}
@@ -395,7 +402,7 @@ export function StageContentEditor({
 							<div className="builder-block" key={component.id}>
 								<div className="block-top">
 									<span className="block-type">
-										{component.type === 'true_false' ? 'True / False' : component.type}
+										{QUICK_ADD.find((item) => item.type === component.type)?.label ?? component.type}
 									</span>
 									<button
 										className="block-delete"
@@ -406,18 +413,21 @@ export function StageContentEditor({
 										<X size={14} />
 									</button>
 								</div>
-								<input
-									className="component-label"
-									value={component.label}
-									onChange={(event) => setLabel(component.id, event.target.value)}
-									placeholder="Label"
-								/>
+								{['text', 'textbox', 'rating'].includes(component.type) ? (
+									<ExpandableTextArea label="Component text" className="component-label" rows={2}
+										value={component.label} onChange={(event) => setLabel(component.id, event.target.value)} />
+								) : (
+									<input className="component-label" value={component.label}
+										onChange={(event) => setLabel(component.id, event.target.value)} placeholder="Label" />
+								)}
 								{/* Add, edit, and remove choice options. */}
 								{component.type === 'true_false' && <p>True / False</p>}
 								{(component.type === 'choice' ||
-									component.type === 'checkbox') && (
+									component.type === 'checkbox' || component.type === 'rating') && (
 									<div className="options-editor">
-<label>Option requiring explanation<select aria-label="Option requiring explanation" value={component.otherOption ?? ''} onChange={event => onUpdateStage(current => ({ ...current, components: current.components.map(c => c.id === component.id ? { ...c, otherOption: event.target.value || undefined } : c) }))}><option value="">None</option>{component.options?.map((o, i) => <option key={i} value={o}>{o}</option>)}</select></label>
+										{component.type === 'rating' ? (
+											<p className="subheading">Enter 2–12 labels in order, from lowest to highest agreement. Participants select one label.</p>
+										) : <label>Option requiring explanation<select aria-label="Option requiring explanation" value={component.otherOption ?? ''} onChange={event => onUpdateStage(current => ({ ...current, components: current.components.map(c => c.id === component.id ? { ...c, otherOption: event.target.value || undefined } : c) }))}><option value="">None</option>{component.options?.map((o, i) => <option key={i} value={o}>{o}</option>)}</select></label>}
 										{(component.options ?? []).map(
 											(option, i) => (
 												<div
@@ -513,11 +523,11 @@ function makeComponent(type: ComponentType): StageComponent {
 		id: crypto.randomUUID(),
 		type,
 		label: type === 'text' ? 'New instruction' : 'Question',
-		required: ['textbox', 'signature', 'true_false'].includes(type),
+		required: ['textbox', 'signature', 'true_false', 'rating'].includes(type),
 		options: type === 'true_false' ? ['True', 'False'] : ['choice', 'checkbox'].includes(type)
 			? ['Option A', 'Option B']
 			: type === 'rating'
-				? ['1', '2', '3', '4', '5']
+				? ['Strongly disagree', 'Disagree', 'Neither agree nor disagree', 'Agree', 'Strongly agree']
 				: undefined,
 	}
 }

@@ -1,3 +1,4 @@
+import { ExpandableTextArea } from './ExpandableTextArea'
 import type { Stage, FeatureKey } from '../types'
 import {
 	Clock,
@@ -14,7 +15,7 @@ const featureLabels = {
 	timer: { label: 'Countdown timer', icon: TimerReset },
 	clock: { label: 'Stage clock', icon: Clock },
 	screenRecording: { label: 'Screen recording', icon: MonitorPlay },
-	copyPaste: { label: 'Copy-paste logging', icon: Copy },
+	copyPaste: { label: 'Record copy and paste', icon: Copy },
 	signatureBox: { label: 'Signature box', icon: PenLine },
 	confirm: { label: 'Confirm before changing stage', icon: ShieldCheck },
 	pauseAbort: { label: 'Pause and abort controls', icon: Pause },
@@ -51,7 +52,7 @@ export function StageFeatureEditor({
 				<p>{typed ? 'Participants enter their legal name and accept each approved clause.' : 'Participants sign using the signature pad.'}</p>
 				{typed && <label>
 					Required consent clauses (one per line)
-					<textarea rows={4} value={clauses.join('\n')} onChange={(event) => {
+					<ExpandableTextArea label="Required consent clauses" rows={4} value={clauses.join('\n')} onChange={(event) => {
 						const consentClauses = event.target.value.split('\n')
 						onUpdateStage((current) => ({ ...current, consentClauses }))
 					}} />
@@ -198,6 +199,7 @@ export function StageFeatureEditor({
 					mode starts recording immediately after permission is
 					granted.
 				</p>
+				{!copyPasteEnabled && <p className="feature-hint">Copy and paste recording is available on Short answer and Fill in the blank stages.</p>}
 				{availableFeatures.map(([key, item]) => {
 					// Check the feature state and stage compatibility.
 					const feature = key as FeatureKey
@@ -208,7 +210,9 @@ export function StageFeatureEditor({
 							<span className="feature-icon">
 								<Icon size={14} />
 							</span>
-							<span className="feature-label">{item.label}</span>
+							<span className="feature-label">{item.label}
+								{feature === 'copyPaste' && <small>Logs clipboard actions and text on this stage. Find them in the event timeline.</small>}
+							</span>
 							{feature === 'timer' && (
 								<span className="minutes-wrap">
 									<input

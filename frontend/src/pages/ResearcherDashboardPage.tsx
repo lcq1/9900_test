@@ -328,10 +328,8 @@ type ChartKind = keyof typeof chartTitles
 const chartKinds = Object.keys(chartTitles) as ChartKind[]
 
 export function ResultsPage({ experiments }: { experiments: Experiment[] }) {
-	// `null` means the researcher has not picked a scope yet: charts then default
-	// to the first experiment so the counts never mix sessions from two studies.
-	const [chosenExperiment, setChosenExperiment] = useState<string | null>(null)
-	const experimentCode = chosenExperiment ?? experiments[0]?.code ?? ''
+	const [chosenExperiment, setChosenExperiment] = useState('')
+	const experimentCode = experiments.some((study) => study.code === chosenExperiment) ? chosenExperiment : ''
 	const [chart, setChart] = useState<ChartKind>('bar')
 	const [chartExport, setChartExport] = useState<ChartKind | 'all' | null>(null)
 	const exportCharts = useRef<HTMLDivElement>(null)
@@ -470,6 +468,7 @@ export function ResultsPage({ experiments }: { experiments: Experiment[] }) {
 				</div>
 			</div>
 
+			<p className="subheading">Review sessions from your experiments. Select an experiment to narrow the charts and records. Administrators can review all researchers’ sessions in Administration.</p>
 			<div className="results-toolbar">
 				<div className="results-account">
 					<span>Researcher</span>

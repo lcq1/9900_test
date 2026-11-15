@@ -80,7 +80,7 @@ def test_resume_unfinished_session_by_experiment_and_participant(client, auth_he
     assert other.json()["progress"]["answers"] == {}
 
 
-def test_issued_codes_are_scoped_and_revocable(client, auth_headers):
+def test_issued_codes_can_be_deactivated_and_reactivated_by_owner(client, auth_headers):
     created = client.post("/api/experiments", headers=auth_headers, json={
         "name": "Single-page study", "status": "Live",
         "storageNotice": "This pilot uses approved study storage.",
@@ -102,6 +102,12 @@ def test_issued_codes_are_scoped_and_revocable(client, auth_headers):
     assert client.delete(path + "/" + code, headers=auth_headers).status_code == 204
     assert client.post(access, json={"experimentCode": experiment["code"], "participantCode": code}).status_code == 403
     assert client.get("/api/ai/config", headers={"X-Participant-Token": opened.json()["token"]}).status_code == 403
+    reactivate = f"{path}/{code}/reactivate"
+    assert client.post(reactivate).status_code == 401
+    assert client.post(f"{path}/UNKNOWN/reactivate", headers=auth_headers).status_code == 404
+    assert client.post(reactivate, headers=auth_headers).json() == {"code": code, "revoked": False}
+    assert client.post(access, json={"experimentCode": experiment["code"], "participantCode": code}).status_code == 200
+
 
 
 def test_participant_capture_waits_for_persisted_consent(client, auth_headers, monkeypatch, tmp_path):

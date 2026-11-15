@@ -82,6 +82,9 @@ export function ExportDialog({
 					{format === 'answers' && 'Structured answers for analysis in a spreadsheet or statistics tool.'}
 					{format === 'activity' && 'Timestamped activity, including AI messages, clipboard events and stage transitions.'}
 				</p>
+				<p className="subheading">
+					<a href={import.meta.env.BASE_URL + 'beyond-export-reference.md'} download>Download file and column guide</a>
+				</p>
 				{summary && (
 					<p>
 						Completed: {summary.completed_count} · Incomplete:{' '}
